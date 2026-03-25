@@ -1,0 +1,69 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.2.5'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.transaction'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	runtimeOnly 'org.postgresql:postgresql'
+	// ✅ Reactive Web (your API layer)
+	implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+	// ✅ Kafka (includes spring-kafka + kafka-clients)
+	implementation 'org.springframework.kafka:spring-kafka'
+
+	// ✅ Validation (DTO validation)
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+	// ✅ Actuator (health, metrics, etc.)
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+	// 1. The Bridge (Connects Micrometer to the Tracer)
+	implementation 'io.micrometer:micrometer-tracing-bridge-brave'
+
+	// 2. The Reporter (Sends data to Zipkin)
+	implementation 'io.zipkin.reporter2:zipkin-reporter-brave'
+
+	// 3. Actuator (Required for Observation)
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+	// 4. Micrometer Observation (The 'Glue' for WebFlux)
+	implementation 'io.micrometer:micrometer-observation'
+
+	// ✅ JSON (managed by Spring Boot → correct Jackson 2.x)
+	implementation 'org.springframework.boot:spring-boot-starter-json'
+
+	// ✅ Lombok (optional, for cleaner code)
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	// ✅ Testing
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.kafka:spring-kafka-test'
+
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
